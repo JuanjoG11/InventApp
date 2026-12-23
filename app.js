@@ -1238,8 +1238,12 @@ async function loadData() {
     AppState.blocks = savedBlocks ? JSON.parse(savedBlocks) : {};
     AppState.numBlocks = savedNumBlocks ? parseInt(savedNumBlocks) : 5;
 
-    // Día del inventario: si no hay valor guardado, por defecto hoy
-    AppState.inventoryDate = localStorage.getItem('ia_inventoryDate') || new Date().toISOString().slice(0, 10);
+    // Día del inventario: si no hay valor guardado, o si el guardado es de un día
+    // anterior, se actualiza automáticamente a hoy. Así el admin no tiene que
+    // cambiar la fecha manualmente cada mañana.
+    const todayISO = new Date().toISOString().slice(0, 10);
+    const savedDate = localStorage.getItem('ia_inventoryDate');
+    AppState.inventoryDate = (savedDate && savedDate >= todayISO) ? savedDate : todayISO;
 
     // Flag de cambios sin publicar: se persiste para que los bloques cargados
     // sobrevivan a un recargado tras finalizar el día. En el primer arranque
